@@ -93,7 +93,7 @@
       "additionalProperties": false,
       "properties": {
         "sjabloon": { "type": "string", "description": "Pad naar het HTML-sjabloon, relatief aan de hoofdmap van de repo." },
-        "onderwerp": { "type": "string", "description": "Onderwerp van de mail, met {{VERSIE}} als plaatshouder." },
+        "onderwerp": { "type": "string", "description": "Onderwerp van de mail, met {{PUBLIEKE_NAAM}} (optioneel) en {{VERSIE}} als plaatshouders." },
         "teksten": { "type": "string", "description": "Pad naar een bestand met vaste teksten van de mail." }
       }
     }

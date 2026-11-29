@@ -58,7 +58,8 @@ Gebruik alleen wat er echt staat; raad niets.
 Vraag alleen wat nog open staat, en geef bij elke vraag een voorstel:
 
 - `cfg:app.publiekeNaam`: de naam zoals gebruikers de app kennen.
-- `cfg:meldingen.inbox` en `cfg:meldingen.tag`: het adres waar de app meldingen naartoe stuurt en het voorvoegsel met rechte haken, zoals in `config.md`. Heeft de app geen meldingen via mail, sla `cfg:meldingen.inbox` en de andere meldingen-velden dan over. Vraag anders ook of er `cfg:meldingen.oudeTags`, `cfg:meldingen.verwerktLabel` of `cfg:meldingen.oudeVerwerktLabels` zijn; zo niet, laat ze weg.
+- `cfg:meldingen.inbox` en `cfg:meldingen.tag`: het adres waar de app meldingen naartoe stuurt en het voorvoegsel met rechte haken, zoals in `config.md`. Het adres van de inbox is ook nodig voor release-mails, niet alleen voor meldingen. Heeft de app geen meldingen via mail en geen release-mails, sla `cfg:meldingen.inbox` en de andere meldingen-velden dan over.
+- `cfg:meldingen.verwerktLabel`: schrijf dit altijd als de app meldingen via mail heeft; stel `<app.id>/verwerkt` voor. Vraag of er `cfg:meldingen.oudeTags` en `cfg:meldingen.oudeVerwerktLabels` zijn; zijn er geen, schrijf dan `oudeTags: []` en `oudeVerwerktLabels: []`.
 - `cfg:releaseMail.sjabloon`, `cfg:releaseMail.onderwerp` en `cfg:releaseMail.teksten`: alleen als de app release-mails stuurt. Kopieer het mailsjabloon niet: zeg dat de app er zelf een moet hebben op het pad in `cfg:releaseMail.sjabloon` en dat het sjabloon van een andere app alleen een voorbeeld is.
 
 Zet nooit adressen van melders of ontvangers in het bestand. Alleen het adres van de inbox.
@@ -72,7 +73,7 @@ Zoek met de Notion-zoekfunctie onder Home projects een pagina met als titel `cfg
 **Bestaat de pagina:**
 
 1. Zoek haar subpagina's (Home projects, werkwijze van mail tot live, tools en toegang, beslissingen, werkwijze en skills, onboarding) en de database Release-ontvangers eronder.
-2. Vul `cfg:notion.projectPagina`, `cfg:notion.paginas` en `cfg:notion.releaseOntvangers` in met de gevonden id's. Bij een database gebruik je de data source (`collection://...`). Mist er iets, meld dat en stel voor het aan te maken (zie hieronder).
+2. Vul `cfg:notion.projectPagina`, `cfg:notion.paginas` en `cfg:notion.releaseOntvangers` in met de gevonden id's. De zes sleutels van `cfg:notion.paginas` zijn: `homeProjects` (Home projects), `werkwijzeMailTotLive` (werkwijze van mail tot live), `toolsEnToegang` (tools en toegang), `beslissingen` (beslissingen), `werkwijzeEnSkills` (werkwijze en skills) en `onboarding` (onboarding). Normaliseer Notion-id's naar kleine letters met streepjes (uuid); bij een database gebruik je de data source als `collection://<uuid>`. Mist er iets, meld dat en stel voor het aan te maken (zie hieronder).
 3. Zoek de gedeelde databases Releases en Ideeën & backlog en vul `cfg:notion.releases` en `cfg:notion.backlog` in. Vind je ze niet, vraag de gebruiker waar ze staan; maak ze niet zelf aan.
 
 **Bestaat de pagina niet:** stel voor haar aan te maken onder Home projects, met de opbouw uit het kopje "Notion-opbouw per app" in `${CLAUDE_PLUGIN_ROOT}/reference/config.md`:

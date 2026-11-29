@@ -33,6 +33,7 @@ test('geen app-specifieke of private gegevens', () => {
     for (const m of text.matchAll(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi)) {
       assert.equal(m[0], '00000000-0000-0000-0000-000000000000', `${rel}: uuid ${m[0]}`);
     }
+    assert.ok(!/\b[0-9a-f]{32}\b/i.test(text), `${rel}: Notion-id zonder streepjes`);
     assert.ok(!/\b[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev\b/i.test(text), `${rel}: workers.dev-hostnaam`);
   }
 });

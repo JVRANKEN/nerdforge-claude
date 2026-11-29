@@ -25,7 +25,7 @@ Lees wat er is en sla wat ontbreekt over:
 - `wrangler.jsonc` (bindings: KV, R2)
 - `capacitor.config.ts` en of de map `android/` bestaat
 - `.github/workflows/*.yml`: de naam en hoe ze starten (`on:`)
-- de hoogste Dexie-versie in `src/data/db.ts` (de grootste `.version(<n>)`)
+- de Dexie-versie: de hoogste `version` in `SCHEMA_HISTORY` in `src/data/db.ts`, anders de grootste `.version(<n>)`
 - `.node-version` of `.nvmrc`
 
 ## 2. Lees de blauwdruk

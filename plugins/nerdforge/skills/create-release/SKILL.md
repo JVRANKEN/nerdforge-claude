@@ -11,7 +11,7 @@ argument-hint: "[minor|major|hotfix]  (leeg = Claude stelt voor)"
 1. Lees `.claude/nerdforge.json` in de hoofdmap van de repo waarin je werkt (`git rev-parse --show-toplevel`).
 2. Bestaat het niet, of is het geen geldige JSON, of ontbreekt een veld dat deze skill gebruikt (de `cfg:`-velden hieronder): stop. Zeg welk veld ontbreekt en dat `/nerdforge:setup-nerdforge` het bestand klaarzet. Raad niets.
 3. Een `cfg:<pad>` in deze skill betekent de waarde op dat pad in dat bestand.
-4. Haal `cfg:notion.projectPagina` op en controleer dat de titel gelijk is aan `cfg:app.naam`. Zo niet: stop en zeg dat `notion.projectPagina` naar een ander project wijst.
+4. Is de Notion-connector beschikbaar, haal dan `cfg:notion.projectPagina` op en controleer dat de titel gelijk is aan `cfg:app.naam`. Zo niet: stop en zeg dat `notion.projectPagina` naar een ander project wijst.
 
 ## Gebruikte instellingen
 

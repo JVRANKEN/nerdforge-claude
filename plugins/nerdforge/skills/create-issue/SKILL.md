@@ -11,7 +11,7 @@ argument-hint: "[--idee] [geplakte mail of beschrijving]  (leeg = ongelezen meld
 1. Lees `.claude/nerdforge.json` in de hoofdmap van de repo waarin je werkt (`git rev-parse --show-toplevel`).
 2. Bestaat het niet, of is het geen geldige JSON, of ontbreekt een veld dat deze skill gebruikt (de `cfg:`-velden hieronder): stop. Zeg welk veld ontbreekt en dat `/nerdforge:setup-nerdforge` het bestand klaarzet. Raad niets.
 3. Een `cfg:<pad>` in deze skill betekent de waarde op dat pad in dat bestand.
-4. Haal `cfg:notion.projectPagina` op en controleer dat de titel gelijk is aan `cfg:app.naam`. Zo niet: stop en zeg dat `notion.projectPagina` naar een ander project wijst.
+4. Is de Notion-connector beschikbaar, haal dan `cfg:notion.projectPagina` op en controleer dat de titel gelijk is aan `cfg:app.naam`. Zo niet: stop en zeg dat `notion.projectPagina` naar een ander project wijst.
 
 ## Gebruikte instellingen
 
@@ -25,6 +25,8 @@ argument-hint: "[--idee] [geplakte mail of beschrijving]  (leeg = ongelezen meld
 `cfg:notion.backlog`
 `cfg:notion.projectNaam`
 `cfg:notion.projectPagina`
+
+Ontbreekt `cfg:meldingen.oudeTags` of `cfg:meldingen.oudeVerwerktLabels`, gebruik dan een lege lijst.
 
 Argumenten: `$ARGUMENTS`
 
@@ -41,7 +43,7 @@ Een geplakte mail bevat er soms meer dan één melding. Maak dan per melding een
 Meldingen uit de app (Instellingen → Bug of idee melden) komen binnen op **`cfg:meldingen.inbox`**. Dat account is gedeeld met andere apps. Meldingen van deze app hebben als onderwerp `<cfg:meldingen.tag> Bug: <titel>` of `<cfg:meldingen.tag> Feature: <titel>`. De app maakt ze volgens het vaste meldingsformaat in `${CLAUDE_PLUGIN_ROOT}/reference/config.md`. Apps van vóór een wijziging van de tag (een oude APK, een web-app in de cache) sturen nog een van `cfg:meldingen.oudeTags`: die mails tellen ook mee, zonder einddatum.
 
 1. **Juist account?** Zoek met de Gmail-connector (`search_threads`, `view` = `THREAD_VIEW_METADATA_ONLY`, `pageSize` 1) en controleer dat `toRecipients` of `viewUrl` `cfg:meldingen.inbox` bevat. Zit de connector op een ander account, of is er geen Gmail-connector, stop dan met Gmail. Zeg dat de connector met `cfg:meldingen.inbox` verbonden moet zijn, en vraag de gebruiker de mail te plakken.
-2. **Ophalen:** `search_threads` met query `in:inbox is:unread subject:(<tag zonder haken> OR <elke oude tag zonder haken>) -label:<verwerktLabel> -label:<elk oud verwerkt label>`, met de waarden `cfg:meldingen.tag`, `cfg:meldingen.oudeTags`, `cfg:meldingen.verwerktLabel` en `cfg:meldingen.oudeVerwerktLabels`. Zijn er geen oude tags, laat dan de OR-delen weg. In Gmail-labels wordt een `/` een `-` in de query (het label `voorbeeld/verwerkt` wordt `-label:voorbeeld-verwerkt`). Lees elke thread met `get_thread` (`messageFormat` = `PLAIN_TEXT`). Alleen mails waarvan het onderwerp met `<tag> Bug:` of `<tag> Feature:` begint (voor de tag en elke oude tag), tellen. Andere mails laat je liggen en noem je alleen ("1 mail met de tag in het onderwerp maar zonder het vaste formaat: overgeslagen").
+2. **Ophalen:** `search_threads` met query `in:inbox is:unread subject:(<tag zonder haken> OR <elke oude tag zonder haken>) -label:<verwerktLabel> -label:<elk oud verwerkt label>`, met de waarden `cfg:meldingen.tag`, `cfg:meldingen.oudeTags`, `cfg:meldingen.verwerktLabel` en `cfg:meldingen.oudeVerwerktLabels`. Zijn er geen oude tags, laat dan de OR-delen weg. Zijn er geen oude verwerkt-labels, laat dan die `-label:`-delen weg. In Gmail-labels wordt een `/` een `-` in de query (het label `voorbeeld/verwerkt` wordt `-label:voorbeeld-verwerkt`). Lees elke thread met `get_thread` (`messageFormat` = `PLAIN_TEXT`). Alleen mails waarvan het onderwerp met `<tag> Bug:` of `<tag> Feature:` begint (voor de tag en elke oude tag), tellen. Andere mails laat je liggen en noem je alleen ("1 mail met de tag in het onderwerp maar zonder het vaste formaat: overgeslagen").
 3. **Overzicht:** toon een genummerde lijst: datum, Bug/Feature en titel. Geen afzender. Geen meldingen? Zeg dat in één regel en stop.
 4. **Per melding** volg je stap 1 tot en met 4 hieronder, één melding tegelijk. De body heeft vaste labels, elk op een eigen regel:
    - `Soort:` Bug of Nieuwe functionaliteit → label `bug` of `enhancement`;
@@ -53,7 +55,7 @@ Meldingen uit de app (Instellingen → Bug of idee melden) komen binnen op **`cf
    - `(ingekort)` in de tekst betekent dat de app het veld moest inkorten. Zet dat bij *Open questions*.
    - Bron in Notion = **Mail**, en `Ontvangen` = de datum van de mail.
 5. **Markeren:** na de afhandeling van een melding verwijder je met `update_message_labels` het label `UNREAD` van elk bericht in de thread en voeg je het label `cfg:meldingen.verwerktLabel` toe, ook bij een melding met een oude tag. Bestaat dat label niet (`list_labels`), maak het dan eenmalig aan met `create_label`. Een melding is afgehandeld als er een issue, een reactie op een bestaand issue of een idee in Notion van gemaakt is, of als de gebruiker zegt dat er niets mee moet. Slaat de gebruiker een melding over ("later"), laat haar dan ongelezen.
-   De oude labels `cfg:meldingen.oudeVerwerktLabels` blijven staan op wat al verwerkt was; je voegt het niet meer toe en hernoemt het niet.
+   De oude labels `cfg:meldingen.oudeVerwerktLabels` blijven staan op wat al verwerkt was; je voegt ze niet meer toe en hernoemt ze niet.
 6. **Antwoord nooit** aan de melder en stuur geen mail. Deze skill leest alleen en zet labels.
 
 ## Vaste gegevens

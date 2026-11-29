@@ -22,11 +22,14 @@ test('elke skill begint met de vaste stap 0', () => {
 });
 
 test('notion-skills controleren de projectpagina', () => {
-  for (const naam of ['create-issue', 'create-release', 'update-notion']) {
+  const zonderConnector = '4. Is de Notion-connector beschikbaar, haal dan `cfg:notion.projectPagina` op en controleer';
+  for (const naam of ['create-issue', 'create-release']) {
     const s = skill(naam);
     if (!s) continue;
-    assert.ok(s.body.includes('4. Haal `cfg:notion.projectPagina` op'), `${naam}: controle op de projectpagina ontbreekt`);
+    assert.ok(s.body.includes(zonderConnector), `${naam}: controle op de projectpagina ontbreekt of stopt zonder connector`);
   }
+  const u = skill('update-notion');
+  if (u) assert.ok(u.body.includes('4. Haal `cfg:notion.projectPagina` op'), 'update-notion: controle op de projectpagina ontbreekt');
 });
 
 test('elk cfg-veld bestaat in het schema', () => {
@@ -47,6 +50,7 @@ test('create-issue noemt het geval zonder oude tags', () => {
   if (!s) return;
   assert.ok(s.body.includes('cfg:meldingen.oudeTags'));
   assert.ok(s.body.includes('Zijn er geen oude tags, laat dan de OR-delen weg.'));
+  assert.ok(s.body.includes('Zijn er geen oude verwerkt-labels, laat dan die `-label:`-delen weg.'));
 });
 
 test('show-stack noemt elke laag van de blauwdruk', () => {
@@ -57,4 +61,35 @@ test('show-stack noemt elke laag van de blauwdruk', () => {
   const s = skill('show-stack');
   assert.ok(s, 'show-stack ontbreekt');
   for (const laag of lagen) assert.ok(s.body.includes(laag), `show-stack noemt laag ${laag} niet`);
+});
+
+test('config.md noemt per veld precies de skills die het veld gebruiken', () => {
+  // setup-nerdforge vult alle velden en staat daarom niet in de kolom "Gebruikt door".
+  const gebruikt = new Map();
+  for (const s of skills) {
+    if (s.dir === 'setup-nerdforge') continue;
+    const sectie = s.body.split('## Gebruikte instellingen')[1]?.split(/\n## |\nArgumenten:/)[0] ?? '';
+    for (const m of sectie.matchAll(/`cfg:([A-Za-z.]+)`/g)) {
+      if (!gebruikt.has(m[1])) gebruikt.set(m[1], new Set());
+      gebruikt.get(m[1]).add(s.dir);
+    }
+  }
+  const md = norm(readFileSync(join(ref, 'config.md'), 'utf8'));
+  const rijen = md.split('\n').filter((r) => /^\| `/.test(r)).map((r) => r.split('|').map((c) => c.trim()));
+  assert.ok(rijen.length >= 20, 'te weinig velden gevonden in config.md');
+  const velden = new Set();
+  for (const cellen of rijen) {
+    const veld = cellen[1].replace(/`/g, '');
+    velden.add(veld);
+    const prefix = veld.endsWith('.*') ? veld.slice(0, -1) : null;
+    const verwacht = new Set();
+    for (const [pad, set] of gebruikt) {
+      if (pad === veld || (prefix && pad.startsWith(prefix))) for (const d of set) verwacht.add(d);
+    }
+    const genoemd = new Set([...cellen[4].matchAll(/`([a-z-]+)`/g)].map((m) => m[1]));
+    assert.deepEqual([...genoemd].sort(), [...verwacht].sort(), `config.md: "Gebruikt door" van ${veld} klopt niet`);
+  }
+  for (const pad of gebruikt.keys()) {
+    assert.ok(velden.has(pad) || [...velden].some((v) => v.endsWith('.*') && pad.startsWith(v.slice(0, -1))), `config.md mist het veld ${pad}`);
+  }
 });

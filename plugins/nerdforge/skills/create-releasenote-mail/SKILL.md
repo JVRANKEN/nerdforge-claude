@@ -21,6 +21,7 @@ argument-hint: "<versie, bv. 2.3.0>  (leeg = laatste release)"
 `cfg:releaseMail.teksten`
 `cfg:app.id`
 `cfg:app.publiekeNaam`
+`cfg:github.hoofdbranch`
 
 Argumenten: `$ARGUMENTS`: een versienummer zoals `2.3.0` of `v2.3.0`. Is het leeg, neem dan de laatste tag (`git fetch origin --tags`, daarna `git tag --list 'v*' --sort=-v:refname | head -1`) en zeg welke versie je gebruikt.
 
@@ -36,7 +37,7 @@ Deze skill maakt een HTML-bestand. Versturen gebeurt alleen in stap 5, vanuit **
 
 Haal `v` weg, zodat je `X.Y.Z` overhoudt.
 
-1. Lees de sectie `## X.Y.Z – <datum>` in `CHANGELOG.md` van `origin/main` (`git fetch origin` en daarna `git show origin/main:CHANGELOG.md`). De sectie loopt tot de volgende `## `-kop.
+1. Lees de sectie `## X.Y.Z – <datum>` in `CHANGELOG.md` van `origin/<cfg:github.hoofdbranch>` (`git fetch origin` en daarna `git show origin/<cfg:github.hoofdbranch>:CHANGELOG.md`). De sectie loopt tot de volgende `## `-kop.
 2. Bestaat die sectie niet, probeer dan `gh release view vX.Y.Z --json body,publishedAt`.
 3. Staat de versie op geen van beide plekken, stop dan. Zeg dat de versie niet bestaat en noem de laatste drie tags.
 
