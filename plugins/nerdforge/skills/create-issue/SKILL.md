@@ -84,7 +84,7 @@ Ontbreekt er iets dat nodig is om een bug na te doen, zet dan in het issue een s
 ## 2. Dubbele issues zoeken
 
 ```bash
-gh issue list --repo cfg:github.repo --state all --search "<2-3 kernwoorden>" --limit 10 --json number,title,state,url
+gh issue list --repo <cfg:github.repo> --state all --search "<2-3 kernwoorden>" --limit 10 --json number,title,state,url
 ```
 
 Zoek met een paar varianten van de kernwoorden. Lijkt een bestaand issue op hetzelfde:
@@ -116,7 +116,7 @@ Na akkoord:
 
 1. **Issue** (niet bij `--idee`):
    ```bash
-   gh issue create --repo cfg:github.repo --title "<titel>" --label <label> --body-file "<scratchpad>/issue.md"
+   gh issue create --repo <cfg:github.repo> --title "<titel>" --label <label> --body-file "<scratchpad>/issue.md"
    ```
 2. **Notion-rij** in Ideeën & backlog (icoon 🐞 bij een bug, ✨ bij een feature, 💡 bij een idee): `Titel`, `Project` = `cfg:notion.projectNaam`, `Soort`, `Prioriteit`, `Bron`, `Ontvangen`, `Status` = "Issue gemaakt" (of "Nieuw" bij `--idee`), en `GitHub issue` = de URL. Als inhoud een korte samenvatting in het Nederlands, **zonder** de persoonsgegevens.
 3. Kwam de melding uit Gmail, markeer de mail dan als verwerkt (stap 0a.5).
