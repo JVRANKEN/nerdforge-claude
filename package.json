@@ -1,0 +1,12 @@
+{
+  "name": "nerdforge-claude",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "validate": "claude plugin validate . --strict"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "nerdforge",
+  "owner": { "name": "Jeroen Vranken" },
+  "description": "Werkwijze-skills voor de Nerdforge-apps",
+  "plugins": [
+    {
+      "name": "nerdforge",
+      "source": "./plugins/nerdforge",
+      "description": "Issues, releases, Notion en release-mails voor elke Nerdforge-app"
+    }
+  ]
+}

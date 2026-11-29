@@ -1,0 +1,6 @@
+{
+  "name": "nerdforge",
+  "version": "0.1.0",
+  "description": "Issues, releases, Notion en release-mails voor elke Nerdforge-app",
+  "author": { "name": "Jeroen Vranken" }
+}
