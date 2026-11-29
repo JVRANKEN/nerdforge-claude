@@ -48,3 +48,13 @@ test('create-issue noemt het geval zonder oude tags', () => {
   assert.ok(s.body.includes('cfg:meldingen.oudeTags'));
   assert.ok(s.body.includes('Zijn er geen oude tags, laat dan de OR-delen weg.'));
 });
+
+test('show-stack noemt elke laag van de blauwdruk', () => {
+  const bd = norm(readFileSync(join(ref, 'blauwdruk.md'), 'utf8'));
+  const tabel = bd.split('## 2. Stack')[1].split('\n---')[0];
+  const lagen = tabel.split('\n').filter((r) => r.startsWith('|')).slice(2).map((r) => r.split('|')[1].trim());
+  assert.ok(lagen.length >= 13, 'te weinig lagen gevonden in de blauwdruk');
+  const s = skill('show-stack');
+  assert.ok(s, 'show-stack ontbreekt');
+  for (const laag of lagen) assert.ok(s.body.includes(laag), `show-stack noemt laag ${laag} niet`);
+});

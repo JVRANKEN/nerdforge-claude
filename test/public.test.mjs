@@ -17,7 +17,7 @@ function files(dir) {
 }
 
 const appSpecific = /binderdex|pokebinder|JVRANKEN\/Binder|Binder v\d|Binderdex/i;
-const blauwdrukSpecific = /Binder v\d|binderdex|pokebinder/i;
+const blauwdrukSpecific = /Binder v\d|binderdex|pokebinder|JVRANKEN\/Binder/i;
 const okEmails = new Set(['noreply@anthropic.com']);
 
 test('geen app-specifieke of private gegevens', () => {
@@ -35,4 +35,11 @@ test('geen app-specifieke of private gegevens', () => {
     }
     assert.ok(!/\b[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev\b/i.test(text), `${rel}: workers.dev-hostnaam`);
   }
+});
+
+test('blauwdruk blijft vrij van app-specifieke verwijzingen', () => {
+  for (const tekst of ['github.com/JVRANKEN/Binder', 'Binder v3.3.0', 'binderdex', 'pokebinder']) {
+    assert.ok(blauwdrukSpecific.test(tekst), `${tekst} moet verboden zijn in blauwdruk.md`);
+  }
+  assert.ok(!blauwdrukSpecific.test('zo is Binder technisch opgebouwd, Pokémon-kaarten'));
 });
