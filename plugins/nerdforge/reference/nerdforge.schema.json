@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nerdforge.json",
+  "description": "Instellingen per app voor de nerdforge-plugin, in .claude/nerdforge.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["app", "github", "checks"],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "collection": {
+      "type": "string",
+      "pattern": "^collection://[0-9a-f-]{36}$"
+    },
+    "tag": {
+      "type": "string",
+      "pattern": "^\\[[a-z0-9-]+\\]$"
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string", "description": "Verwijzing naar dit schema, voor de editor." },
+    "app": {
+      "type": "object",
+      "description": "Wie de app is.",
+      "additionalProperties": false,
+      "required": ["id", "naam", "publiekeNaam"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Korte technische naam: kleine letters, cijfers en streepjes." },
+        "naam": { "type": "string", "description": "Naam van het project, gelijk aan de titel van de projectpagina in Notion." },
+        "publiekeNaam": { "type": "string", "description": "Naam zoals gebruikers de app kennen, bijvoorbeeld in release-mails." }
+      }
+    },
+    "github": {
+      "type": "object",
+      "description": "De GitHub-repo van de app.",
+      "additionalProperties": false,
+      "required": ["repo", "hoofdbranch", "ciWorkflow", "releaseWorkflow"],
+      "properties": {
+        "repo": { "type": "string", "pattern": "^[^/]+/[^/]+$", "description": "Repo als eigenaar/naam." },
+        "hoofdbranch": { "type": "string", "description": "Branch waarop PR's gemerged worden en releases starten." },
+        "ciWorkflow": { "type": "string", "description": "Bestandsnaam van de CI-workflow." },
+        "releaseWorkflow": { "type": "string", "description": "Bestandsnaam van de release-workflow." }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Commando's die groen moeten zijn voordat een wijziging klaar is."
+    },
+    "meldingen": {
+      "type": "object",
+      "description": "Meldingen van gebruikers via e-mail.",
+      "additionalProperties": false,
+      "properties": {
+        "inbox": { "type": "string", "format": "email", "description": "Adres waar de app meldingen naartoe stuurt." },
+        "tag": { "$ref": "#/$defs/tag", "description": "Voorvoegsel van het onderwerp, met rechte haken, bijvoorbeeld [voorbeeld]." },
+        "oudeTags": { "type": "array", "items": { "$ref": "#/$defs/tag" }, "description": "Tags van oudere versies van de app die nog meetellen." },
+        "verwerktLabel": { "type": "string", "description": "Gmail-label voor verwerkte meldingen." },
+        "oudeVerwerktLabels": { "type": "array", "items": { "type": "string" }, "description": "Oudere verwerkt-labels die uitgesloten blijven in de zoekopdracht." }
+      }
+    },
+    "notion": {
+      "type": "object",
+      "description": "Waar de app in Notion staat.",
+      "additionalProperties": false,
+      "properties": {
+        "projectNaam": { "type": "string", "description": "Waarde van de keuzelijst Project in de gedeelde databases." },
+        "projectPagina": { "$ref": "#/$defs/uuid", "description": "Id van de projectpagina van de app." },
+        "releases": { "$ref": "#/$defs/collection", "description": "Data source van de database Releases." },
+        "backlog": { "$ref": "#/$defs/collection", "description": "Data source van de database Ideeën & backlog." },
+        "releaseOntvangers": { "$ref": "#/$defs/collection", "description": "Data source van de database Release-ontvangers." },
+        "paginas": {
+          "type": "object",
+          "description": "Vaste pagina's die update-notion bijhoudt.",
+          "additionalProperties": false,
+          "properties": {
+            "homeProjects": { "$ref": "#/$defs/uuid", "description": "Pagina Home projects." },
+            "werkwijzeMailTotLive": { "$ref": "#/$defs/uuid", "description": "Pagina over de werkwijze van mail tot live." },
+            "toolsEnToegang": { "$ref": "#/$defs/uuid", "description": "Pagina met tools en toegang." },
+            "beslissingen": { "$ref": "#/$defs/uuid", "description": "Pagina met beslissingen." },
+            "werkwijzeEnSkills": { "$ref": "#/$defs/uuid", "description": "Pagina over werkwijze en skills." },
+            "onboarding": { "$ref": "#/$defs/uuid", "description": "Onboarding-pagina." }
+          }
+        }
+      }
+    },
+    "releaseMail": {
+      "type": "object",
+      "description": "Opmaak van de release-mail.",
+      "additionalProperties": false,
+      "properties": {
+        "sjabloon": { "type": "string", "description": "Pad naar het HTML-sjabloon, relatief aan de hoofdmap van de repo." },
+        "onderwerp": { "type": "string", "description": "Onderwerp van de mail, met {{VERSIE}} als plaatshouder." },
+        "teksten": { "type": "string", "description": "Pad naar een bestand met vaste teksten van de mail." }
+      }
+    }
+  }
+}

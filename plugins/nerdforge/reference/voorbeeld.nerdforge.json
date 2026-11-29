@@ -1,0 +1,42 @@
+{
+  "$schema": "./nerdforge.schema.json",
+  "app": {
+    "id": "voorbeeld",
+    "naam": "Voorbeeld",
+    "publiekeNaam": "Voorbeeldapp"
+  },
+  "github": {
+    "repo": "OWNER/voorbeeld",
+    "hoofdbranch": "main",
+    "ciWorkflow": "ci.yml",
+    "releaseWorkflow": "release.yml"
+  },
+  "checks": ["npm run lint", "npm test", "npm run build"],
+  "meldingen": {
+    "inbox": "inbox@example.com",
+    "tag": "[voorbeeld]",
+    "oudeTags": [],
+    "verwerktLabel": "voorbeeld/verwerkt",
+    "oudeVerwerktLabels": []
+  },
+  "notion": {
+    "projectNaam": "Voorbeeld",
+    "projectPagina": "00000000-0000-0000-0000-000000000000",
+    "releases": "collection://00000000-0000-0000-0000-000000000000",
+    "backlog": "collection://00000000-0000-0000-0000-000000000000",
+    "releaseOntvangers": "collection://00000000-0000-0000-0000-000000000000",
+    "paginas": {
+      "homeProjects": "00000000-0000-0000-0000-000000000000",
+      "werkwijzeMailTotLive": "00000000-0000-0000-0000-000000000000",
+      "toolsEnToegang": "00000000-0000-0000-0000-000000000000",
+      "beslissingen": "00000000-0000-0000-0000-000000000000",
+      "werkwijzeEnSkills": "00000000-0000-0000-0000-000000000000",
+      "onboarding": "00000000-0000-0000-0000-000000000000"
+    }
+  },
+  "releaseMail": {
+    "sjabloon": "docs/release-mail.html",
+    "onderwerp": "Voorbeeldapp {{VERSIE}} is uit",
+    "teksten": "docs/release-mail-teksten.md"
+  }
+}
