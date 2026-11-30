@@ -93,3 +93,43 @@ test('config.md noemt per veld precies de skills die het veld gebruiken', () => 
     assert.ok(velden.has(pad) || [...velden].some((v) => v.endsWith('.*') && pad.startsWith(v.slice(0, -1))), `config.md mist het veld ${pad}`);
   }
 });
+
+test('catalogus.json heeft repo, map en lokaleMap', () => {
+  assert.deepEqual(readJson(join(ref, 'catalogus.json')), {
+    repo: 'JVRANKEN/Binder',
+    map: 'docs/features',
+    lokaleMap: '../Binder',
+  });
+});
+
+test('add-feature noemt de voorwaarden voor de lokale bron', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  for (const w of ['NERDFORGE_BINDER_PATH', 'lokaleMap', 'origin/main', 'schoon']) {
+    assert.ok(s.body.includes(w), `add-feature noemt ${w} niet`);
+  }
+});
+
+test('add-feature kent de drie toestanden', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  for (const w of ['aanwezig', 'issue open', 'beschikbaar']) assert.ok(s.body.includes(w), `add-feature noemt ${w} niet`);
+});
+
+test('add-feature regelt vereiste functies', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('Depends on #'));
+});
+
+test('add-feature maakt het label aan als het ontbreekt', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('gh label create feature-catalogus'));
+});
+
+test('add-feature gebruikt beide labels', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('enhancement') && s.body.includes('feature-catalogus'));
+});
