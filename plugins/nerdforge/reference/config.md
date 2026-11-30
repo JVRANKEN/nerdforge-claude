@@ -8,10 +8,10 @@ In dit bestand komen geen geheimen. Adressen van melders en ontvangers staan er 
 
 | Veld | Wat | Verplicht | Gebruikt door (zonder `setup-nerdforge`, dat alle velden vult) |
 |---|---|---|---|
-| `app.id` | Korte technische naam (`^[a-z0-9-]+$`) | ja | `create-releasenote-mail` |
-| `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `create-issue`, `create-release`, `update-notion` |
-| `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail` |
-| `github.repo` | `eigenaar/naam` | ja | `create-issue`, `create-release`, `execute-issue` |
+| `app.id` | Korte technische naam (`^[a-z0-9-]+$`) | ja | `create-releasenote-mail`, `execute-issue` |
+| `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue`, `update-notion` |
+| `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail`, `execute-issue` |
+| `github.repo` | `eigenaar/naam` | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue`, `new-app` |
 | `github.hoofdbranch` | Branch voor PR's en releases | ja | `create-issue`, `create-release`, `create-releasenote-mail`, `execute-issue`, `update-notion` |
 | `github.ciWorkflow` | Bestandsnaam van de CI-workflow | ja | `execute-issue` |
 | `github.releaseWorkflow` | Bestandsnaam van de release-workflow | ja | `create-release` |
@@ -21,10 +21,10 @@ In dit bestand komen geen geheimen. Adressen van melders en ontvangers staan er 
 | `meldingen.oudeTags` | Tags van oudere apps die nog meetellen; mag leeg of ontbreken | nee | `create-issue` |
 | `meldingen.verwerktLabel` | Gmail-label voor verwerkte meldingen | nee | `create-issue` |
 | `meldingen.oudeVerwerktLabels` | Oudere verwerkt-labels, uitgesloten in de zoekopdracht | nee | `create-issue` |
-| `notion.projectNaam` | Waarde van de keuzelijst Project | nee | `create-issue`, `create-release`, `update-notion` |
-| `notion.projectPagina` | Id van de projectpagina | nee | `create-issue`, `create-release`, `update-notion` |
+| `notion.projectNaam` | Waarde van de keuzelijst Project | nee | `add-feature`, `create-issue`, `create-release`, `update-notion` |
+| `notion.projectPagina` | Id van de projectpagina | nee | `add-feature`, `create-issue`, `create-release`, `update-notion` |
 | `notion.releases` | Data source van de database Releases | nee | `create-release`, `update-notion` |
-| `notion.backlog` | Data source van de database Ideeën & backlog | nee | `create-issue`, `update-notion` |
+| `notion.backlog` | Data source van de database Ideeën & backlog | nee | `add-feature`, `create-issue`, `update-notion` |
 | `notion.releaseOntvangers` | Data source van de database Release-ontvangers | nee | `create-releasenote-mail` |
 | `notion.paginas.*` | Vaste pagina's: `homeProjects`, `werkwijzeMailTotLive`, `toolsEnToegang`, `beslissingen`, `werkwijzeEnSkills`, `onboarding` | nee | `update-notion` |
 | `releaseMail.sjabloon` | Pad naar het HTML-sjabloon van de release-mail | nee | `create-releasenote-mail` |

@@ -7,7 +7,7 @@ import { pluginDir, readJson, readSkills } from './helpers.mjs';
 const ref = join(pluginDir, 'reference');
 const norm = (s) => s.replace(/\r\n/g, '\n').trim();
 const stap0 = norm(readFileSync(join(ref, 'stap-0.md'), 'utf8'));
-const zonderBestand = new Set(['show-stack', 'setup-nerdforge']);
+const zonderBestand = new Set(['show-stack', 'setup-nerdforge', 'new-app']);
 const skills = readSkills();
 const skill = (naam) => skills.find((s) => s.dir === naam);
 
@@ -92,4 +92,106 @@ test('config.md noemt per veld precies de skills die het veld gebruiken', () => 
   for (const pad of gebruikt.keys()) {
     assert.ok(velden.has(pad) || [...velden].some((v) => v.endsWith('.*') && pad.startsWith(v.slice(0, -1))), `config.md mist het veld ${pad}`);
   }
+});
+
+test('catalogus.json heeft repo, map en lokaleMap', () => {
+  assert.deepEqual(readJson(join(ref, 'catalogus.json')), {
+    repo: 'JVRANKEN/Binder',
+    map: 'docs/features',
+    lokaleMap: '../Binder',
+  });
+});
+
+test('add-feature noemt de voorwaarden voor de lokale bron', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  for (const w of ['NERDFORGE_BINDER_PATH', 'lokaleMap', 'origin/main', 'schoon']) {
+    assert.ok(s.body.includes(w), `add-feature noemt ${w} niet`);
+  }
+});
+
+test('add-feature kent de drie toestanden', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  for (const w of ['aanwezig', 'issue open', 'beschikbaar']) assert.ok(s.body.includes(w), `add-feature noemt ${w} niet`);
+});
+
+test('add-feature regelt vereiste functies', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('Depends on #'));
+});
+
+test('add-feature maakt het label aan als het ontbreekt', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('gh label create feature-catalogus'));
+});
+
+test('add-feature gebruikt beide labels', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('enhancement') && s.body.includes('feature-catalogus'));
+});
+
+test('execute-issue kent catalogus-issues', () => {
+  const s = skill('execute-issue');
+  assert.ok(s, 'execute-issue ontbreekt');
+  for (const w of ['feature-catalogus', 'Recipe:', 'Depends on', 'Bestaat het bestand al in de app, toon dan het verschil en vraag het.', 'git remote get-url origin', 'git cat-file -e']) {
+    assert.ok(s.body.includes(w), `execute-issue noemt ${w} niet`);
+  }
+});
+
+test('add-feature controleert de origin van een lokale bron', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('git remote get-url origin'));
+});
+
+test('new-app is vrijgesteld van stap 0', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  assert.ok(!s.body.includes('## 0. Instellingen lezen'), 'new-app mag niet beginnen met de vaste stap 0');
+  const voor = s.body.split('/nerdforge:setup-nerdforge')[0];
+  assert.ok(s.body.includes('/nerdforge:setup-nerdforge'), 'new-app roept setup-nerdforge niet aan');
+  for (const regel of voor.split('\n').filter((r) => r.includes('nerdforge.json'))) {
+    assert.ok(regel.includes('huidige app'), `new-app noemt nerdforge.json te vroeg: ${regel}`);
+  }
+});
+
+test('new-app vraagt de map en maakt de repo privé', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['<map boven de huidige repo>', '--private', 'bevestig']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
+});
+
+test('new-app zet de GitHub-instellingen', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['feature-catalogus', 'Squash', 'Read and write']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
+});
+
+test('new-app laat secrets aan de eigenaar', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['§15.2', 'claude plugin install nerdforge@nerdforge --scope project']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
+});
+
+test('execute-issue leest bestanden van het recept vanaf de reporoot', () => {
+  const s = skill('execute-issue');
+  assert.ok(s, 'execute-issue ontbreekt');
+  assert.ok(s.body.includes('git show <commit>:<bestand>'), 'execute-issue noemt git show <commit>:<bestand> niet');
+});
+
+test('new-app neemt het vereiste skelet van alle recepten over', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  assert.ok(s.body.includes('Vereist in het skelet'), 'new-app noemt Vereist in het skelet niet');
+});
+
+test('add-feature zoekt open issues zonder --search', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(!s.body.includes('--search'), 'add-feature mag --search niet gebruiken');
+  assert.ok(s.body.includes('--limit 200'), 'add-feature mist --limit 200');
 });

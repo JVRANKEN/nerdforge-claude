@@ -4,6 +4,20 @@ Een Claude Code-marketplace met één plugin, `nerdforge`: werkwijze-skills voor
 Nerdforge-apps (issues, releases, Notion en release-mails). Installeren gaat als
 `nerdforge@nerdforge`.
 
+## Skills
+
+| Skill | Doet |
+|---|---|
+| `/nerdforge:create-issue` | Meldingen omzetten naar GitHub-issues en Notion-backlog |
+| `/nerdforge:execute-issue` | Issues uitvoeren, ook catalogus-issues met een recept |
+| `/nerdforge:add-feature` | Een functie uit de functiecatalogus toevoegen aan een app |
+| `/nerdforge:new-app` | Een nieuwe app opzetten uit de catalogus |
+| `/nerdforge:create-release` | Release voorbereiden en starten |
+| `/nerdforge:create-releasenote-mail` | Release-mail met de release notes |
+| `/nerdforge:update-notion` | Notion-documentatie in lijn brengen met de repo |
+| `/nerdforge:show-stack` | De stack en gegevens van de app tonen |
+| `/nerdforge:setup-nerdforge` | De plugin en configuratie instellen |
+
 ## Aansluiten
 
 Zet dit in `.claude/settings.json` van de app-repo:

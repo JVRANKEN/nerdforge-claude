@@ -18,13 +18,15 @@ function files(dir) {
 
 const appSpecific = /binderdex|pokebinder|JVRANKEN\/Binder|Binder v\d|Binderdex/i;
 const blauwdrukSpecific = /Binder v\d|binderdex|pokebinder|JVRANKEN\/Binder/i;
+const catalogusPad = 'plugins/nerdforge/reference/catalogus.json';
 const okEmails = new Set(['noreply@anthropic.com']);
 
 test('geen app-specifieke of private gegevens', () => {
   for (const file of files(root)) {
     const rel = relative(root, file).split(sep).join('/');
     const text = readFileSync(file, 'utf8');
-    const re = rel === 'plugins/nerdforge/reference/blauwdruk.md' ? blauwdrukSpecific : appSpecific;
+    // catalogus.json is de enige plek voor de naam van de bron-repo; zie de test onderaan
+    const re = rel === catalogusPad ? /binderdex|pokebinder|Binder v\d|Binderdex/i : rel === 'plugins/nerdforge/reference/blauwdruk.md' ? blauwdrukSpecific : appSpecific;
     assert.ok(!re.test(text), `${rel}: app-specifieke tekst`);
 
     for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g)) {
@@ -43,4 +45,15 @@ test('blauwdruk blijft vrij van app-specifieke verwijzingen', () => {
     assert.ok(blauwdrukSpecific.test(tekst), `${tekst} moet verboden zijn in blauwdruk.md`);
   }
   assert.ok(!blauwdrukSpecific.test('zo is Binder technisch opgebouwd, Pokémon-kaarten'));
+});
+
+test('alleen catalogus.json mag JVRANKEN/Binder bevatten', () => {
+  let gezien = false;
+  for (const file of files(root)) {
+    const rel = relative(root, file).split(sep).join('/');
+    const heeft = /JVRANKEN\/Binder/.test(readFileSync(file, 'utf8'));
+    if (rel === catalogusPad) gezien = heeft;
+    else assert.ok(!heeft, `${rel}: bevat JVRANKEN/Binder`);
+  }
+  assert.ok(gezien, 'catalogus.json bevat de bron-repo niet');
 });
