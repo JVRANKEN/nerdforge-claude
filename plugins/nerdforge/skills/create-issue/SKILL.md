@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Zet meldingen om in nette GitHub-issues, met een controle op dubbele issues, en registreert ze in de Notion-backlog. Zonder tekst haalt hij de ongelezen meldingen van de app op uit de Gmail-inbox van de app en markeert ze daarna als verwerkt; met tekst gebruikt hij de geplakte mail of beschrijving. Kan ook alleen een idee in Notion zetten zonder issue. Gebruik wanneer de gebruiker een bug of wens wil vastleggen, de meldingen uit de mail wil verwerken, een mail plakt die een issue moet worden, of /nerdforge:create-issue aanroept.
+description: Zet meldingen om in nette GitHub-issues, met een controle op dubbele issues, en registreert ze in de Notion-backlog. Vergelijkt de app-versie van de melder met de releases en de hoofdbranch, zodat wat al opgelost is of in de volgende versie komt geen nieuw issue wordt. Zonder tekst haalt hij de ongelezen meldingen van de app op uit de Gmail-inbox van de app en markeert ze daarna als verwerkt; met tekst gebruikt hij de geplakte mail of beschrijving. Kan ook alleen een idee in Notion zetten zonder issue. Gebruik wanneer de gebruiker een bug of wens wil vastleggen, de meldingen uit de mail wil verwerken, een mail plakt die een issue moet worden, of /nerdforge:create-issue aanroept.
 argument-hint: "[--idee] [geplakte mail of beschrijving]  (leeg = ongelezen meldingen uit Gmail)"
 ---
 
@@ -17,6 +17,7 @@ argument-hint: "[--idee] [geplakte mail of beschrijving]  (leeg = ongelezen meld
 
 `cfg:app.naam`
 `cfg:github.repo`
+`cfg:github.hoofdbranch`
 `cfg:meldingen.inbox`
 `cfg:meldingen.tag`
 `cfg:meldingen.oudeTags`
@@ -51,7 +52,7 @@ Meldingen uit de app (Instellingen → Bug of idee melden) komen binnen op **`cf
    - `Uitleg:` (meerdere regels) → *What happens* of *What the user wants*;
    - `Voorbeeld:` (optioneel) → bij een bug een concreet geval, bij een feature de use case (*Why*);
    - `Stappen:` (optioneel, alleen bij een bug) → *Steps to reproduce*;
-   - na `----------` de technische info: `App-versie`, `Browser`, `Platform`, `Geïnstalleerd`, `Pagina` en meer. Gebruik die voor *Device / version*. Neem de user-agent niet letterlijk over, vat hem samen ("Android Chrome", "Windows Edge"). Aantallen uit de collectie of data van de gebruiker laat je weg.
+   - na `----------` de technische info: `App-versie`, `Browser`, `Platform`, `Geïnstalleerd`, `Pagina` en meer. Gebruik die voor *Device / version*. De `App-versie` (bv. `3.2.2`) is nodig voor **2b. Versie vergelijken**. Neem de user-agent niet letterlijk over, vat hem samen ("Android Chrome", "Windows Edge"). Aantallen uit de collectie of data van de gebruiker laat je weg.
    - `(ingekort)` in de tekst betekent dat de app het veld moest inkorten. Zet dat bij *Open questions*.
    - Bron in Notion = **Mail**, en `Ontvangen` = de datum van de mail.
 5. **Markeren:** na de afhandeling van een melding verwijder je met `update_message_labels` het label `UNREAD` van elk bericht in de thread en voeg je het label `cfg:meldingen.verwerktLabel` toe, ook bij een melding met een oude tag. Bestaat dat label niet (`list_labels`), maak het dan eenmalig aan met `create_label`. Een melding is afgehandeld als er een issue, een reactie op een bestaand issue of een idee in Notion van gemaakt is, of als de gebruiker zegt dat er niets mee moet. Slaat de gebruiker een melding over ("later"), laat haar dan ongelezen.
@@ -91,7 +92,34 @@ gh issue list --repo <cfg:github.repo> --state all --search "<2-3 kernwoorden>" 
 
 Zoek met een paar varianten van de kernwoorden. Lijkt een bestaand issue op hetzelfde:
 - **open issue:** stel voor om een reactie toe te voegen in plaats van een nieuw issue (`gh issue comment <n> --body …`, met dezelfde privacyregels);
-- **gesloten issue:** noem het in het nieuwe issue ("Possibly related to #n"), want het kan een regressie zijn.
+- **gesloten issue:** noem het in het nieuwe issue ("Possibly related to #n"), want het kan een regressie zijn. Kijk wel eerst bij **2b** of de melder een versie heeft van vóór de oplossing.
+
+## 2b. Versie vergelijken
+
+De melder heeft misschien een oudere versie, en wat er gemeld wordt is dan soms al opgelost of gebouwd, in een release of op `cfg:github.hoofdbranch` voor de volgende release. Zoek dat uit vóór het concept.
+
+1. **Versie van de melder:** de `App-versie` uit de mail. Staat er geen versie in (geplakte tekst, oude app), noteer dan *onbekend*, vraag de gebruiker of die bekend is en ga anders door.
+2. **Wat er bestaat** (met `<repo>` = `cfg:github.repo` en `<hoofdbranch>` = `cfg:github.hoofdbranch`):
+   ```bash
+   git fetch --tags --quiet origin
+   gh release list --repo <repo> --limit 10 --json tagName,publishedAt,isLatest
+   gh release view <tag> --repo <repo> --json body   # per release na de versie van de melder
+   git log --oneline <laatste tag>..origin/<hoofdbranch>
+   gh pr list --repo <repo> --state merged --base <hoofdbranch> --search "merged:>=<datum laatste release>" --json number,title,url
+   gh pr list --repo <repo> --state open --json number,title,url
+   ```
+   Heeft de repo een `CHANGELOG.md` op de hoofdbranch (`git show origin/<hoofdbranch>:CHANGELOG.md`), lees die dan ook.
+3. **Vergelijken** op inhoud (release notes, changelog, PR-titels en de issues uit stap 2), niet alleen op woorden. Er zijn vier uitkomsten:
+
+   | Uitkomst | Wanneer | Voorstel |
+   |---|---|---|
+   | **Al in een release** | Een release *na* de versie van de melder lost het op of heeft de functie | Geen nieuw issue. Zeg in welke versie het zit ("opgelost in 3.3.0, de melder heeft 3.2.2"). Voorstel: Notion-rij met status *Klaar* en de link naar het issue of de PR die het oploste, of niets doen |
+   | **Komt in de volgende versie** | Een gemergde PR of commit op de hoofdbranch na de laatste tag doet het | Geen nieuw issue. Zeg "zit al op de hoofdbranch, komt in de volgende release" met de PR. Voorstel: Notion-rij *Klaar* met de link, of een reactie op het issue van die PR |
+   | **Wordt aan gewerkt** | Een open PR of open issue gaat erover | Reactie op dat issue (stap 2), met de versie van de melder |
+   | **Nieuw** | Niets van het bovenstaande | Gewoon een issue. Is de versie van de melder ouder dan de laatste release, zet dan bij een bug in *Open questions*: "Reported on <versie>; check whether it still happens on <laatste versie>." |
+
+   Twijfel je of iets echt hetzelfde is, zeg dat dan en laat de gebruiker kiezen. Een bug die terugkomt in een versie *na* de oplossing is een regressie: dan wél een nieuw issue, met "Possibly a regression of #n".
+4. Ook bij *Al in een release* of *Komt in de volgende versie* is de melding afgehandeld zodra de gebruiker kiest (stap 0a.5).
 
 ## 3. Concept tonen
 
@@ -100,14 +128,15 @@ Toon het voorstel:
 ```
 Titel:    <korte Engelse titel, zonder voorvoegsel>
 Labels:   bug
+Versie:   melder 3.2.2 · laatste release 3.3.0 · uitkomst Nieuw
 Notion:   Project <cfg:notion.projectNaam> · Soort Bug · Prioriteit Normaal · Bron Mail · Ontvangen 2026-11-09
 
 <body>
 ```
 
 Body, in het Engels:
-- **Bug:** `## What happens`, `## Steps to reproduce` (genummerd), `## Expected`, `## Device / version`, en eventueel `## Open questions`.
-- **Feature:** `## What the user wants`, `## Why` (het probleem dat het oplost), en eventueel `## Ideas` of `## Open questions`.
+- **Bug:** `## What happens`, `## Steps to reproduce` (genummerd), `## Expected`, `## Device / version` (met de app-versie en de laatste release toen, bv. "App 3.2.2 (latest release 3.3.0), Android Chrome"), en eventueel `## Open questions`.
+- **Feature:** `## What the user wants`, `## Why` (het probleem dat het oplost), `## App version` (één regel, zoals bij een bug), en eventueel `## Ideas` of `## Open questions`.
 - Onderaan: `_Reported via email on <datum>._` (zonder namen).
 
 Vraag: "Zo aanmaken?" De gebruiker mag het concept aanpassen. Herhaal tot er akkoord is.
