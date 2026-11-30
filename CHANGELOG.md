@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Nieuwe skill `add-feature`: bouwt een functie uit de functiecatalogus in een bestaande app, aan de hand van een recept.
+- `execute-issue` bouwt issues die uit de catalogus komen met het bijbehorende recept.
+- Nieuwe skill `new-app`: zet een nieuwe app op uit de catalogus, met de standaardfuncties en de nodige configuratie.
+
 ## 0.2.0
 
 - `create-issue` vergelijkt de app-versie van de melder met de releases en de hoofdbranch (stap 2b): wat al in een release zit of in de volgende versie komt, wordt geen nieuw issue.
