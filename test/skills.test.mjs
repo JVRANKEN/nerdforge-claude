@@ -133,3 +133,17 @@ test('add-feature gebruikt beide labels', () => {
   assert.ok(s, 'add-feature ontbreekt');
   assert.ok(s.body.includes('enhancement') && s.body.includes('feature-catalogus'));
 });
+
+test('execute-issue kent catalogus-issues', () => {
+  const s = skill('execute-issue');
+  assert.ok(s, 'execute-issue ontbreekt');
+  for (const w of ['feature-catalogus', 'Recipe:', 'Depends on', 'Bestaat het bestand al in de app, toon dan het verschil en vraag het.', 'git remote get-url origin', 'git cat-file -e']) {
+    assert.ok(s.body.includes(w), `execute-issue noemt ${w} niet`);
+  }
+});
+
+test('add-feature controleert de origin van een lokale bron', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(s.body.includes('git remote get-url origin'));
+});

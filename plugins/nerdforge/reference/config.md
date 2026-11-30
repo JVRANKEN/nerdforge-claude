@@ -8,9 +8,9 @@ In dit bestand komen geen geheimen. Adressen van melders en ontvangers staan er 
 
 | Veld | Wat | Verplicht | Gebruikt door (zonder `setup-nerdforge`, dat alle velden vult) |
 |---|---|---|---|
-| `app.id` | Korte technische naam (`^[a-z0-9-]+$`) | ja | `create-releasenote-mail` |
-| `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `add-feature`, `create-issue`, `create-release`, `update-notion` |
-| `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail` |
+| `app.id` | Korte technische naam (`^[a-z0-9-]+$`) | ja | `create-releasenote-mail`, `execute-issue` |
+| `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue`, `update-notion` |
+| `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail`, `execute-issue` |
 | `github.repo` | `eigenaar/naam` | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue` |
 | `github.hoofdbranch` | Branch voor PR's en releases | ja | `create-issue`, `create-release`, `create-releasenote-mail`, `execute-issue`, `update-notion` |
 | `github.ciWorkflow` | Bestandsnaam van de CI-workflow | ja | `execute-issue` |

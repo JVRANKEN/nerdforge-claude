@@ -23,7 +23,7 @@ argument-hint: "[functies, komma-gescheiden, bv. thema,melden]  (leeg = catalogu
 
 Argumenten: `$ARGUMENTS`
 
-De app waarin je werkt heet hieronder de **doel-app**; de repo daarvan is `cfg:github.repo`.
+De app waarin je werkt heet hieronder de **doel-app**; de repo van die app is `cfg:github.repo`.
 
 ## Bron van de recepten
 
@@ -33,7 +33,7 @@ De recepten staan niet in de doel-app maar in de bron-repo uit `${CLAUDE_PLUGIN_
 2. `lokaleMap`, gezien vanaf de hoofdmap van de doel-app.
 3. GitHub: `gh api repos/<repo>/contents/<map>?ref=<commit>` (lees bestanden met `-H "Accept: application/vnd.github.raw"`). De repo is privé; `gh` moet aangemeld zijn. Zonder toegang: stop en zeg dat `gh auth login` nodig is.
 
-Een lokale map (1 of 2) telt alleen als alle drie waar zijn: de map bestaat, ze is schoon (`git status --porcelain` is leeg) en `HEAD` is gelijk aan `origin/main` na `git fetch origin` (vergelijk `git rev-parse HEAD` met `git rev-parse origin/main`). Voldoet ze niet, ga dan naar de volgende bron en zeg waarom ("lokale kopie heeft ongecommitte wijzigingen, ik lees van GitHub"). Een recept uitproberen doe je met de hand op een branch; deze skill gebruikt alleen wat op `main` staat.
+Een lokale map (1 of 2) telt alleen als alle vier waar zijn: de map bestaat, `git remote get-url origin` bevat de `repo` uit `catalogus.json`, ze is schoon (`git status --porcelain` is leeg) en `HEAD` is gelijk aan `origin/main` na `git fetch origin` (vergelijk `git rev-parse HEAD` met `git rev-parse origin/main`). Voldoet ze niet, ga dan naar de volgende bron en zeg waarom ("lokale kopie heeft ongecommitte wijzigingen, ik lees van GitHub"). Een recept uitproberen doe je met de hand op een branch; deze skill gebruikt alleen wat op `main` staat.
 
 **De commit** is de volledige sha van `origin/main` van de repo: bij een lokale bron `git rev-parse origin/main`, bij GitHub `gh api repos/<repo>/commits/main --jq .sha`. In een issue komt altijd een commit die op GitHub op `main` bestaat, zodat `execute-issue` het recept overal kan ophalen. Zeg aan het begin welke bron en welke commit je gebruikt.
 
