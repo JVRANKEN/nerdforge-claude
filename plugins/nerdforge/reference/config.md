@@ -12,7 +12,7 @@ In dit bestand komen geen geheimen. Adressen van melders en ontvangers staan er 
 | `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `create-issue`, `create-release`, `update-notion` |
 | `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail` |
 | `github.repo` | `eigenaar/naam` | ja | `create-issue`, `create-release`, `execute-issue` |
-| `github.hoofdbranch` | Branch voor PR's en releases | ja | `create-release`, `create-releasenote-mail`, `execute-issue`, `update-notion` |
+| `github.hoofdbranch` | Branch voor PR's en releases | ja | `create-issue`, `create-release`, `create-releasenote-mail`, `execute-issue`, `update-notion` |
 | `github.ciWorkflow` | Bestandsnaam van de CI-workflow | ja | `execute-issue` |
 | `github.releaseWorkflow` | Bestandsnaam van de release-workflow | ja | `create-release` |
 | `checks` | Commando's die groen moeten zijn, minstens 1 | ja | `execute-issue` |
