@@ -7,7 +7,7 @@ import { pluginDir, readJson, readSkills } from './helpers.mjs';
 const ref = join(pluginDir, 'reference');
 const norm = (s) => s.replace(/\r\n/g, '\n').trim();
 const stap0 = norm(readFileSync(join(ref, 'stap-0.md'), 'utf8'));
-const zonderBestand = new Set(['show-stack', 'setup-nerdforge']);
+const zonderBestand = new Set(['show-stack', 'setup-nerdforge', 'new-app']);
 const skills = readSkills();
 const skill = (naam) => skills.find((s) => s.dir === naam);
 
@@ -146,4 +146,33 @@ test('add-feature controleert de origin van een lokale bron', () => {
   const s = skill('add-feature');
   assert.ok(s, 'add-feature ontbreekt');
   assert.ok(s.body.includes('git remote get-url origin'));
+});
+
+test('new-app is vrijgesteld van stap 0', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  assert.ok(!s.body.includes('## 0. Instellingen lezen'), 'new-app mag niet beginnen met de vaste stap 0');
+  const voor = s.body.split('/nerdforge:setup-nerdforge')[0];
+  assert.ok(s.body.includes('/nerdforge:setup-nerdforge'), 'new-app roept setup-nerdforge niet aan');
+  for (const regel of voor.split('\n').filter((r) => r.includes('nerdforge.json'))) {
+    assert.ok(regel.includes('huidige app'), `new-app noemt nerdforge.json te vroeg: ${regel}`);
+  }
+});
+
+test('new-app vraagt de map en maakt de repo privé', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['<map boven de huidige repo>', '--private', 'bevestig']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
+});
+
+test('new-app zet de GitHub-instellingen', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['feature-catalogus', 'Squash', 'Read and write']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
+});
+
+test('new-app laat secrets aan de eigenaar', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  for (const w of ['§15.2', 'claude plugin install nerdforge@nerdforge --scope project']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
 });

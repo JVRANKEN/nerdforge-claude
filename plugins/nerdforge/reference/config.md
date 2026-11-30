@@ -11,7 +11,7 @@ In dit bestand komen geen geheimen. Adressen van melders en ontvangers staan er 
 | `app.id` | Korte technische naam (`^[a-z0-9-]+$`) | ja | `create-releasenote-mail`, `execute-issue` |
 | `app.naam` | Projectnaam, gelijk aan de titel van de projectpagina in Notion | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue`, `update-notion` |
 | `app.publiekeNaam` | Naam zoals gebruikers de app kennen | ja | `create-releasenote-mail`, `execute-issue` |
-| `github.repo` | `eigenaar/naam` | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue` |
+| `github.repo` | `eigenaar/naam` | ja | `add-feature`, `create-issue`, `create-release`, `execute-issue`, `new-app` |
 | `github.hoofdbranch` | Branch voor PR's en releases | ja | `create-issue`, `create-release`, `create-releasenote-mail`, `execute-issue`, `update-notion` |
 | `github.ciWorkflow` | Bestandsnaam van de CI-workflow | ja | `execute-issue` |
 | `github.releaseWorkflow` | Bestandsnaam van de release-workflow | ja | `create-release` |
