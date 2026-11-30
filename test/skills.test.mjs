@@ -176,3 +176,22 @@ test('new-app laat secrets aan de eigenaar', () => {
   assert.ok(s, 'new-app ontbreekt');
   for (const w of ['§15.2', 'claude plugin install nerdforge@nerdforge --scope project']) assert.ok(s.body.includes(w), `new-app noemt ${w} niet`);
 });
+
+test('execute-issue leest bestanden van het recept vanaf de reporoot', () => {
+  const s = skill('execute-issue');
+  assert.ok(s, 'execute-issue ontbreekt');
+  assert.ok(s.body.includes('git show <commit>:<bestand>'), 'execute-issue noemt git show <commit>:<bestand> niet');
+});
+
+test('new-app neemt het vereiste skelet van alle recepten over', () => {
+  const s = skill('new-app');
+  assert.ok(s, 'new-app ontbreekt');
+  assert.ok(s.body.includes('Vereist in het skelet'), 'new-app noemt Vereist in het skelet niet');
+});
+
+test('add-feature zoekt open issues zonder --search', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  assert.ok(!s.body.includes('--search'), 'add-feature mag --search niet gebruiken');
+  assert.ok(s.body.includes('--limit 200'), 'add-feature mist --limit 200');
+});

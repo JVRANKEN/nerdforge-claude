@@ -48,9 +48,9 @@ Per functie twee controles:
 - **Is ze er al?** Bestaan alle bestanden uit `herkennen` in de doel-app (vanaf de hoofdmap)? Dan is de functie *aanwezig*. Een toestand "deels aanwezig" is er niet.
 - **Is er al een open issue?**
   ```bash
-  gh issue list --repo <cfg:github.repo> --label feature-catalogus --state open --search "<id>" --json number,title,body,url
+  gh issue list --repo <cfg:github.repo> --label feature-catalogus --state open --limit 200 --json number,title,body,url
   ```
-  Een issue telt als dat van de functie als de body `docs/features/<id>.md` bevat. Dan is de functie *issue open* (noem het nummer).
+  Filter de lijst lokaal: een issue telt als dat van de functie als de body `docs/features/<id>.md` bevat. Dan is de functie *issue open* (noem het nummer).
 
 Anders is ze *beschikbaar*. Een gesloten issue telt niet: ontbreken de bestanden, dan is de functie weer *beschikbaar*.
 
