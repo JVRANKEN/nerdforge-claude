@@ -57,11 +57,11 @@ Vraag: "Zo aanmaken?" Pas aan tot er akkoord is. Zonder ja maak je niets aan, oo
 
 Na het ja maak je de map, voer je `git init -b main` uit en zet je het skelet neer:
 
-1. **Wat erin komt:** alles uit §15.1 van de blauwdruk dat elke app heeft: stappen 1 tot en met 3, 5 en 8, en uit stap 6 en 7 de bestanden (de Capacitor-configuratie met de Java-plugins, de R2-binding en de update-handtekening met een nieuwe publieke sleutel). De Cloudflare-stappen (stap 4) en de keystore blijven handwerk (stap 7 hieronder). Daarbij horen de tokens en het boot-script met één thema, `tripwire.ts`, `backupRepository`, de release-workflow met manifest en handtekening en de scripts met hun tests, plus `CLAUDE.md`, `README.md` en `docs/releases-en-beheer.md` naar het model van de bron-app, met de nieuwe naam.
+1. **Wat erin komt:** alles uit §15.1 van de blauwdruk dat elke app heeft: stappen 1 tot en met 3, 5 en 8 (dus ook `.npmrc` en `scripts/check-secrets.mjs` met het script `check:secrets`), en uit stap 6 en 7 de bestanden (de Capacitor-configuratie met de Java-plugins, de R2-binding en de update-handtekening met de placeholder voor de publieke sleutel). De Cloudflare-stappen (stap 4) en de keystore blijven handwerk (stap 7 hieronder). Daarbij horen de tokens en het boot-script met één thema, `tripwire.ts`, `backupRepository`, de release-workflow met manifest en handtekening en de scripts met hun tests, plus `CLAUDE.md`, `README.md` en `docs/releases-en-beheer.md` naar het model van de bron-app, met de nieuwe naam.
 2. **De functie `basis`** (teksten en instellingen) zit volledig in het skelet. Lees haar recept in de receptenmap van de bron-repo voor de bestanden. De andere recepten van de catalogus (`thema`, `backup`, `updates`, `melden`) horen er niet in: die komen in stap 8.
 3. **Bron:** lees van elk bestand dat je neerzet de echte code op `main` van de bron-repo; verzin geen paden.
 4. **App-specifiek eruit** volgens §16 van de blauwdruk (kaartbronnen, prijs-refresh, seizoensthema's, inhoud van de teksten, handleidingen, specs en plannen). Het patroon neem je wel mee.
-5. **Hernoemen** volgens §15.3 van de blauwdruk: `package.json` (versie `0.1.0`), `wrangler.jsonc`, `capacitor.config.ts` en `android/`, `WEB_ORIGIN`, `API_HEADER`, databasenaam, `localStorage`-sleutels, bestandsnamen in scripts en workflows. Neem nooit de publieke update-sleutel of een id van de bron-app over; maak een eigen sleutelpaar met `node scripts/make-update-key.mjs` en zet de publieke sleutel in `updateKey.ts`. De privésleutel zet je niet in de repo en niet in je antwoord; zeg waar het script hem neerzet en dat de eigenaar hem als secret bewaart.
+5. **Hernoemen** volgens §15.3 van de blauwdruk: `package.json` (versie `0.1.0`), `wrangler.jsonc`, `capacitor.config.ts` en `android/`, `WEB_ORIGIN`, `API_HEADER`, databasenaam, `localStorage`-sleutels, bestandsnamen in scripts en workflows. Neem nooit de publieke update-sleutel of een id van de bron-app over: laat in `src/platform/updateKey.ts` de placeholder staan (`UPDATE_PUBLIC_KEY_PLACEHOLDER`, zoals in de bron-app), zodat `isUpdateKeyConfigured()` onwaar is en een build zonder eigen sleutel nooit een update accepteert. Draai `node scripts/make-update-key.mjs` zelf nooit: het sleutelpaar maakt de eigenaar (stap 7).
 6. Teksten in de app staan in het Nederlands in `src/i18n/`, niet hard in de schermen.
 
 Geen geheimen, adressen van personen of waarden van de bron-app in de nieuwe repo.
@@ -86,15 +86,19 @@ Vraag voor je begint nog één keer om een ja voor deze stap, want de repo besta
    ```
 2. **Labels** (maak alleen wat ontbreekt; controleer met `gh label list --repo <eigenaar>/<id> --limit 200`): `bug`, `enhancement`, `accessibility` en `feature-catalogus`:
    ```bash
+   gh label create bug --repo <eigenaar>/<id> --description "Something is broken" --color d73a4a
+   gh label create enhancement --repo <eigenaar>/<id> --description "New feature or request" --color a2eeef
+   gh label create accessibility --repo <eigenaar>/<id> --description "Accessibility improvement" --color 0e8a16
    gh label create feature-catalogus --repo <eigenaar>/<id> --description "Feature from the catalogue" --color 1d76db
    ```
+   Draai alleen het commando van een label dat de lijst niet toont.
 3. **Actions-rechten:** *Workflow permissions* op *Read and write* en *Allow GitHub Actions to create and approve pull requests*:
    ```bash
    gh api -X PUT repos/<eigenaar>/<id>/actions/permissions/workflow -f default_workflow_permissions=write -F can_approve_pull_request_reviews=true
    ```
 4. **Alleen Squash merge:**
    ```bash
-   gh api -X PATCH repos/<eigenaar>/<id> -f allow_merge_commit=false -f allow_rebase_merge=false -f allow_squash_merge=true
+   gh api -X PATCH repos/<eigenaar>/<id> -F allow_merge_commit=false -F allow_rebase_merge=false -F allow_squash_merge=true
    ```
 5. Lees elke instelling terug (`gh api repos/<eigenaar>/<id>`, `gh label list`, `.../actions/permissions/workflow`) en meld wat niet gelukt is, bijvoorbeeld door ontbrekende rechten. Zet geen verplichte PR op `main` (of laat een uitzondering voor Actions toe, zoals in §15.1 van de blauwdruk).
 
@@ -107,6 +111,7 @@ Roep `/nerdforge:setup-nerdforge` aan in de nieuwe map. Die maakt het instelling
 Toon dit als lijst, zonder zelf iets van dit alles te doen:
 
 - de GitHub-secrets uit §15.2 van de blauwdruk zetten (Cloudflare-token en account-id, de privésleutel van de update-handtekening, de keystore met wachtwoorden en alias);
+- het sleutelpaar voor de update-handtekening maken met `node scripts/make-update-key.mjs`, de privésleutel als GitHub-secret `UPDATE_SIGNING_KEY` bewaren en de publieke sleutel in `src/platform/updateKey.ts` zetten (in plaats van de placeholder);
 - de release-keystore maken en veilig bewaren;
 - de Cloudflare-stappen: de eerste deploy, Access met een policy voor je adressen, de R2-bucket `<id>-updates` en het service-token voor Android (§15.1 stap 4, 6 en 7);
 - eenmalig op elke machine: `claude plugin install nerdforge@nerdforge --scope project`.
