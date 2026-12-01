@@ -195,3 +195,11 @@ test('add-feature zoekt open issues zonder --search', () => {
   assert.ok(!s.body.includes('--search'), 'add-feature mag --search niet gebruiken');
   assert.ok(s.body.includes('--limit 200'), 'add-feature mist --limit 200');
 });
+
+test('add-feature heeft een overzicht van alle apps dat alleen leest', () => {
+  const s = skill('add-feature');
+  assert.ok(s, 'add-feature ontbreekt');
+  for (const w of ['--overzicht', '## Overzicht van alle apps', 'sla dan stap 0 over', '--no-archived', '.claude/nerdforge.json', 'leest alleen']) {
+    assert.ok(s.body.includes(w), `add-feature noemt ${w} niet`);
+  }
+});

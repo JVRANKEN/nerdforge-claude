@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `add-feature --overzicht` toont voor alle apps tegelijk welke functies uit de catalogus ze hebben, waar een issue open staat en wat nog mist. Deze stand leest alleen.
+
 ## 0.3.0
 
 - Nieuwe skill `add-feature`: bouwt een functie uit de functiecatalogus in een bestaande app, aan de hand van een recept.
